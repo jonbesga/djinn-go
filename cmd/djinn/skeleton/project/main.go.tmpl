@@ -1,0 +1,42 @@
+package main
+
+import (
+	"log"
+	"os"
+	"strings"
+
+	"djinn"
+	"djinn/contrib/admin"
+	"djinn/contrib/auth"
+	"djinn/contrib/messages"
+	"djinn/contrib/sessions"
+	"djinn/orm/sqlite"
+)
+
+func settings() djinn.Settings {
+	db, err := sqlite.Open("db.sqlite3")
+	if err != nil {
+		log.Fatal(err)
+	}
+	if hosts := os.Getenv("ALLOWED_HOSTS"); hosts != "" { // production
+		return djinn.Settings{
+			SecretKey:    os.Getenv("SECRET_KEY"),
+			AllowedHosts: strings.Split(hosts, ","),
+			DB:           db,
+		}
+	}
+	return djinn.Settings{SecretKey: "development-only-SECRET", Debug: true, DB: db}
+}
+
+func main() {
+	site := admin.New("NAME admin")
+
+	djinn.Project{
+		Settings: settings(),
+		Apps:     []djinn.App{sessions.App, auth.App, messages.App, admin.App},
+		Routes: []djinn.Route{
+			djinn.Include("accounts/", "", auth.Routes...),
+			djinn.Include("admin/", "admin", site.Routes()...),
+		},
+	}.Main()
+}

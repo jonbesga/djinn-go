@@ -1,0 +1,26 @@
+// Package NAME is a djinn app.
+package NAME
+
+import (
+	"embed"
+
+	"djinn"
+)
+
+//go:embed templates
+var files embed.FS
+
+var App = djinn.App{
+	Label:     "NAME",
+	Models:    []any{}, // zero values, such as Post{}; then run makemigrations
+	Templates: djinn.Sub(files, "templates"),
+}
+
+// Routes is mounted with djinn.Include("NAME/", "NAME", NAME.Routes...).
+var Routes = []djinn.Route{
+	djinn.Path("", index, "index"),
+}
+
+func index(r *djinn.Request) (*djinn.Response, error) {
+	return djinn.Render(r, "NAME/index.html", djinn.Vars{"title": "NAME"})
+}
