@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<p class="crumb"><a href="{{ list_url }}">{{ name_plural|capfirst }}</a></p>
+<h1>{{ title }}</h1>
+{% if editable %}
+<form method="post" class="edit" novalidate>
+  {% csrf_token %}
+  {% if form.errors %}<p class="message error" role="alert">Nothing was saved. Fix the errors below and try again.</p>{% endif %}
+  {{ form }}
+  <div class="actions">
+    <button class="primary">Save</button>
+    <button name="_continue">Save and keep editing</button>
+    {% if add_url %}<button name="_another">Save and add another</button>{% endif %}
+    {% if delete_url %}<a class="danger" href="{{ delete_url }}">Delete</a>{% endif %}
+  </div>
+</form>
+{% else %}
+<dl>{% for v in values %}<dt>{{ v.label }}</dt><dd>{{ v.text|default:"–"|linebreaksbr }}</dd>{% endfor %}</dl>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "polls/base.html" %}
+{% block title %}Results: {{ question.text }}{% endblock %}
+{% block content %}
+<h1>{{ question.text }}</h1>
+<ul class="results">
+{% for r in results %}
+  <li>
+    <span>{{ r.text }}</span>
+    <span>{{ r.votes|intcomma }} vote{{ r.votes|pluralize }}</span>
+    <meter min="0" max="100" value="{{ r.percent }}">{{ r.percent }}%</meter>
+  </li>
+{% endfor %}
+</ul>
+<p>{{ total|intcomma }} vote{{ total|pluralize }} in total.</p>
+{% if question.is_open %}<p><a href="{% url 'polls:detail' question.id %}">Vote on this question</a></p>{% endif %}
+{% endblock %}

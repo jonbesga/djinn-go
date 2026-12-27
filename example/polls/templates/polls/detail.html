@@ -1,0 +1,18 @@
+{% extends "polls/base.html" %}
+{% block title %}{{ question.text }}{% endblock %}
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  <fieldset>
+    <legend>{{ question.text }}</legend>
+    {% if failure %}<p class="failure" role="alert">{{ failure }}</p>{% endif %}
+    {% for c in choices %}
+    <label><input type="radio" name="choice" value="{{ c.id }}"> {{ c.text }}</label>
+    {% empty %}
+    <p>This question has no choices yet.</p>
+    {% endfor %}
+  </fieldset>
+  {% if choices %}<button>Vote</button>{% endif %}
+  <a href="{% url 'polls:results' question.id %}">See results</a>
+</form>
+{% endblock %}

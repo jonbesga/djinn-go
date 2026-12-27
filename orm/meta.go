@@ -99,6 +99,14 @@ func (f *Field) Value(obj any) any {
 	return reflect.ValueOf(obj).Elem().FieldByIndex(f.index).Interface()
 }
 
+// RelatedID reads the key held by a foreign key field; 0 means null.
+func (f *Field) RelatedID(obj any) int64 {
+	if fk, ok := f.Value(obj).(foreignKey); ok {
+		return fk.fkID()
+	}
+	return 0
+}
+
 // Set assigns v, converting between compatible types. Nil means null.
 func (f *Field) Set(obj any, v any) error {
 	return f.assign(reflect.ValueOf(obj).Elem().FieldByIndex(f.index), v)

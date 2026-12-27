@@ -1,0 +1,14 @@
+{% extends "polls/base.html" %}
+{% block content %}
+<h1>Questions</h1>
+<ul class="questions">
+{% for q in questions %}
+  <li>
+    <a href="{% url 'polls:detail' q.id %}">{{ q.text }}</a>
+    <small>{% if q.is_open %}Open{% else %}Closed{% endif %}, asked {{ q.pub_date|timesince }} ago{% if q.author.id %} by {{ q.author.username }}{% endif %}</small>
+  </li>
+{% empty %}
+  <li>No questions have been published yet.</li>
+{% endfor %}
+</ul>
+{% endblock %}

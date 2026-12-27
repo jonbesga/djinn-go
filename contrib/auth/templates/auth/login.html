@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in</title>
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 20rem; margin: 15vh auto; padding: 0 1rem; }
+label { display: block; margin-top: 1rem; }
+input:not([type=hidden]) { width: 100%; box-sizing: border-box; font: inherit; padding: .5rem; }
+button { font: inherit; margin-top: 1.25rem; padding: .5rem 1rem; }
+.errorlist { padding: 0; list-style: none; color: light-dark(#a11, #f99); }
+</style>
+</head>
+<body>
+<h1>Log in</h1>
+<form method="post">
+{% csrf_token %}
+<input type="hidden" name="next" value="{{ next }}">
+{{ form }}
+<button>Log in</button>
+</form>
+</body>
+</html>

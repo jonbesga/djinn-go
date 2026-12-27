@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block title %}Log in{% endblock %}
+{% block page %}
+<main class="login">
+  <h1>Log in</h1>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {{ form }}
+    <button class="primary">Log in</button>
+  </form>
+</main>
+{% endblock %}

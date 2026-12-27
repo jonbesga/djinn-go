@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>This cannot be undone.</p>
+{% if effects %}<ul>{% for e in effects %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<form method="post" class="actions">
+  {% csrf_token %}
+  <button class="primary destructive">Delete {{ name }}</button>
+  <a class="button" href="{{ back_url }}">Cancel</a>
+</form>
+{% endblock %}

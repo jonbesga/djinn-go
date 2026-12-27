@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="heading">
+  <h1>{{ title }}</h1>
+  {% if add_url %}<a class="button primary" href="{{ add_url }}">Add {{ name }}</a>{% endif %}
+</div>
+{% if searchable %}
+<form class="search" role="search">
+  {% for key, values in keep %}<input type="hidden" name="{{ key }}" value="{{ values.0 }}">{% endfor %}
+  <input type="search" name="q" value="{{ search }}" aria-label="Search {{ name_plural }}">
+  <button>Search</button>
+</form>
+{% endif %}
+{% if filters %}
+<div class="filters">
+  {% for f in filters %}
+  <details{% if not f.options.0.active %} open{% endif %}>
+    <summary>{{ f.label }}</summary>
+    <ul>{% for o in f.options %}<li><a href="{{ o.url }}"{% if o.active %} aria-current="true"{% endif %}>{{ o.label }}</a></li>{% endfor %}</ul>
+  </details>
+  {% endfor %}
+</div>
+{% endif %}
+{% if rows %}
+<div class="scroll">
+<table>
+  <thead><tr>
+    {% for c in columns %}<th scope="col"{% if c.sort %} aria-sort="{{ c.sort }}"{% endif %}>{% if c.url %}<a href="{{ c.url }}">{{ c.label }}</a>{% else %}{{ c.label }}{% endif %}</th>{% endfor %}
+  </tr></thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>{% for cell in row.cells %}{% if forloop.first %}<th scope="row"><a href="{{ row.url }}">{{ cell|default:"(empty)" }}</a></th>{% else %}<td>{{ cell }}</td>{% endif %}{% endfor %}</tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="pager">
+  <span>{{ total|intcomma }} {% if total == 1 %}{{ name }}{% else %}{{ name_plural }}{% endif %}</span>
+  {% if page.pages > 1 %}
+  <span>
+    {% if previous_url %}<a href="{{ previous_url }}" rel="prev">Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.pages }}
+    {% if next_url %}<a href="{{ next_url }}" rel="next">Next</a>{% endif %}
+  </span>
+  {% endif %}
+</div>
+{% elif filtered %}
+<p class="empty">No {{ name_plural }} match. <a href="{{ list_url }}">Show all</a></p>
+{% else %}
+<p class="empty">There are no {{ name_plural }} yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ title }}{% endblock %} | {{ site_title }}</title>
+<link rel="stylesheet" href="{% static 'admin/admin.css' %}">
+</head>
+<body>
+{% block page %}
+<header class="top">
+  <a class="brand" href="{% url 'admin:index' %}">{{ site_title }}</a>
+  <form method="post" action="{% url 'admin:logout' %}">
+    {% csrf_token %}
+    <span class="who">{{ user.full_name }}</span>
+    <button class="quiet">Log out</button>
+  </form>
+</header>
+<div class="shell">
+  <nav aria-label="Models">
+    {% for app in nav %}
+    <h2>{{ app.name }}</h2>
+    <ul>
+      {% for item in app.items %}
+      <li><a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.name }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </nav>
+  <main>
+    {% for m in messages %}<p class="message {{ m.level }}" role="status">{{ m }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+</body>
+</html>

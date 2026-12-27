@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Polls{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'polls/polls.css' %}">
+</head>
+<body>
+<header>
+  <a href="{% url 'polls:index' %}">Polls</a>
+  {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+</header>
+<main>
+{% for m in messages %}<p class="message" role="status">{{ m }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

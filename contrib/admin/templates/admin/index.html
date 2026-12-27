@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+<div class="columns">
+  <div>
+    {% for app in apps %}
+    <section>
+      <h2>{{ app.name }}</h2>
+      <table>
+        <tbody>
+        {% for item in app.items %}
+          <tr>
+            <th scope="row"><a href="{{ item.url }}">{{ item.name }}</a></th>
+            <td class="number">{{ item.count|intcomma }}</td>
+            <td class="end">{% if item.add_url %}<a href="{{ item.add_url }}" aria-label="Add to {{ item.name }}">Add</a>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endfor %}
+  </div>
+  <section>
+    <h2>Recent changes</h2>
+    <ul class="log">
+      {% for entry in log %}
+      <li>
+        <span class="action {{ entry.action }}">{% if entry.action == "add" %}Added{% elif entry.action == "delete" %}Deleted{% else %}Changed{% endif %}</span>
+        {{ entry.object }}
+        <small>{{ entry.user|default:"Someone" }}, {{ entry.time|timesince }} ago</small>
+      </li>
+      {% empty %}
+      <li>Changes made in the admin will be listed here.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}
