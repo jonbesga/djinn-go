@@ -29,7 +29,7 @@ type Book struct {
 	Pages     int                `orm:"default=100"`
 	Rating    float64            //
 	InPrint   bool               `orm:"default=true"`
-	Published time.Time          `orm:"date"`
+	Published orm.Date           //
 	Tags      []string           `orm:"json"`
 	Cover     []byte             //
 	Created   time.Time          `orm:"auto_now_add"`
@@ -77,7 +77,7 @@ func each(t *testing.T, fn func(t *testing.T, db *orm.DB, f fixture)) {
 		mail := "ada@example.com"
 		f := fixture{&Author{Name: "Ada", Email: &mail}, &Author{Name: "Bob"}}
 		must(t, orm.Objects[Author](db).Create(ctx, f.ada, f.bob))
-		day := func(y int, m time.Month) time.Time { return time.Date(y, m, 5, 0, 0, 0, 0, time.UTC) }
+		day := func(y int, m time.Month) orm.Date { return orm.NewDate(y, m, 5) }
 		a := &Book{Title: "Alpha", Author: orm.Ref(f.ada), Editor: orm.Ref(f.bob), Pages: 10, Rating: 4.5, InPrint: true, Published: day(2024, 3), Tags: []string{"x", "y"}, Cover: []byte{0, 1}}
 		must(t, db.Save(ctx, a))
 		must(t, orm.Objects[Book](db).Create(ctx,
@@ -101,7 +101,7 @@ func TestRoundTrip(t *testing.T) {
 		if b.Rating != 4.5 || !b.InPrint || !slices.Equal(b.Tags, []string{"x", "y"}) || !slices.Equal(b.Cover, []byte{0, 1}) {
 			t.Errorf("got %+v", b)
 		}
-		if b.Published.Format("2006-01-02") != "2024-03-05" || time.Since(b.Created) > time.Minute || b.Created.Location() == nil {
+		if b.Published.String() != "2024-03-05" || time.Since(b.Created) > time.Minute || b.Created.Location() == nil {
 			t.Errorf("times: %v %v", b.Published, b.Created)
 		}
 		if b.Author.Obj().Name != "Ada" || *b.Author.Obj().Email != "ada@example.com" || b.Editor.Obj().Email != nil || b.Sequel.Obj() != nil {
@@ -232,7 +232,7 @@ func TestWrites(t *testing.T) {
 		}
 		agg, err := books.Aggregate(ctx, orm.Sum("pages"), orm.Avg("pages"), orm.Max("published"), orm.Min("rating"))
 		must(t, err)
-		if agg["pages__sum"] != int64(70) || agg["pages__avg"].(float64) < 23 || agg["published__max"].(time.Time).Month() != 3 || agg["rating__min"] != 0.0 {
+		if agg["pages__sum"] != int64(70) || agg["pages__avg"].(float64) < 23 || agg["published__max"].(orm.Date).Time().Month() != 3 || agg["rating__min"] != 0.0 {
 			t.Errorf("aggregate: %#v", agg)
 		}
 		vals, err := books.Filter(orm.Q{"pages": 30}).Values(ctx, "author__name", "author", "published")

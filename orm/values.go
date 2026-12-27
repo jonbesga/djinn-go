@@ -118,6 +118,8 @@ func (f *Field) encode(d Dialect, v any) (any, error) {
 		switch x := v.(type) {
 		case time.Time:
 			return d.encodeTime(x, f.Kind), nil
+		case Date:
+			return d.encodeTime(x.t, f.Kind), nil
 		case string:
 			if t, err := parseTime(x); err == nil {
 				return d.encodeTime(t, f.Kind), nil
@@ -192,15 +194,22 @@ func (f *Field) assignScalar(dst reflect.Value, src any) error {
 	}
 	s, isString := src.(string)
 	switch {
-	case dst.Type() == timeType:
-		if !isString {
-			return fail()
+	case dst.Type() == timeType || dst.Type() == dateType:
+		t, ok := src.(time.Time)
+		if !ok {
+			if !isString {
+				return fail()
+			}
+			var err error
+			if t, err = parseTime(s); err != nil {
+				return err
+			}
 		}
-		t, err := parseTime(s)
-		if err != nil {
-			return err
+		if dst.Type() == dateType {
+			dst.Set(reflect.ValueOf(DateOf(t)))
+		} else {
+			dst.Set(reflect.ValueOf(t))
 		}
-		dst.Set(reflect.ValueOf(t))
 	case dst.Kind() == reflect.String && rv.Kind() == reflect.String:
 		dst.SetString(rv.String())
 	case dst.Kind() == reflect.Bool:

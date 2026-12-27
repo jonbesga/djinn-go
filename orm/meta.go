@@ -230,6 +230,7 @@ func CheckRelations() error {
 var (
 	modelType = reflect.TypeFor[Model]()
 	timeType  = reflect.TypeFor[time.Time]()
+	dateType  = reflect.TypeFor[Date]()
 	bytesType = reflect.TypeFor[[]byte]()
 	fkType    = reflect.TypeFor[foreignKey]()
 )
@@ -313,7 +314,7 @@ func parseField(sf reflect.StructField) (*Field, error) {
 	has := func(k string) bool { _, ok := opts[k]; delete(opts, k); return ok }
 	take := func(k string) string { v := opts[k]; delete(opts, k); return v }
 
-	asJSON, asDate := has("json"), has("date")
+	asJSON := has("json")
 	if v := take("max_length"); v != "" {
 		n, err := strconv.Atoi(v)
 		if err != nil || n <= 0 {
@@ -330,7 +331,7 @@ func parseField(sf reflect.StructField) (*Field, error) {
 		}
 		f.Kind = ForeignKeyField
 		f.related = reflect.Zero(f.Type).Interface().(foreignKey).relatedType()
-	case f.Type == timeType && asDate:
+	case f.Type == dateType:
 		f.Kind = DateField
 	case f.Type == timeType:
 		f.Kind = DateTimeField
