@@ -203,6 +203,9 @@ func TestAdmin(t *testing.T) {
 		expect(t, s.Get("/admin/polls/question/?status=%27x&o=;drop&p=-4"), 200, "1 question")
 		expect(t, s.Get(fmt.Sprintf("/admin/polls/choice/?question=%d&p=99", s.question.ID)), 200, "2 choices")
 
+		must(t, s.db.Save(ctx, &polls.Question{Text: "Orphan", Status: "closed", PubDate: time.Now()}))
+		expect(t, s.Get("/admin/polls/question/?q=orphan"), 200, "<td>–</td>")
+
 		// Adding, with errors first.
 		add := "/admin/polls/question/add/"
 		expect(t, s.Get(add), 200, `value="draft" selected`)

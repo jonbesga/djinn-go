@@ -228,7 +228,7 @@ func cell(obj any, meta *orm.Meta, name string) (any, error) {
 				return string(s[:99]) + "…", nil
 			}
 		}
-		if !templates.Truthy(v) && f.Null {
+		if f.Null && (!templates.Truthy(v) || (f.Kind == orm.ForeignKeyField && f.RelatedID(obj) == 0)) {
 			return "–", nil
 		}
 		return v, nil
